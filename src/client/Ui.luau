@@ -102,6 +102,13 @@ function Ui.create()
 	}, gui)
 	make("UICorner", { CornerRadius = UDim.new(0, 12) }, center)
 
+	-- Big "chain x3" counter shown while the chain plays.
+	local chainLabel = label(gui, "", UDim2.fromOffset(400, 60), UDim2.new(0.5, -200, 0, 56))
+	chainLabel.TextSize = 40
+	chainLabel.Font = Enum.Font.GothamBlack
+	chainLabel.TextColor3 = ACCENT
+	chainLabel.ZIndex = 5
+
 	local toastLabel = label(gui, "", UDim2.fromOffset(520, 40), UDim2.new(0.5, -260, 1, -70))
 	toastLabel.TextColor3 = ACCENT
 	local toastId = 0
@@ -227,6 +234,10 @@ function Ui.create()
 		center.Visible = true
 		label(center, text, UDim2.new(1, -60, 0, 170), UDim2.fromOffset(30, 60))
 		button(center, "닫기", UDim2.fromOffset(160, 40), onClose).Position = UDim2.new(0.5, -80, 1, -56)
+	end
+
+	function ui.setChain(text: string)
+		chainLabel.Text = text
 	end
 
 	function ui.hideCenter()

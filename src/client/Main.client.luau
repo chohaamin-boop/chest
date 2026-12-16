@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Ui = require(script.Parent.Ui)
+local Cinematic = require(script.Parent.Cinematic)
 
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local ui = Ui.create()
@@ -69,6 +70,11 @@ local function startRound(adventurerId: string)
 		elseif not r.solved then
 			ui.showSummary("열리지 않았어요… 이 상자의 보상은 없어요.", finishRound)
 		else
+			ui.hideCenter()
+			Cinematic.play(r.chests, function(index, total)
+				ui.setChain(if total > 1 then `연쇄 x{index}` else "")
+			end)
+			ui.setChain("")
 			settle(r.chests, r.pool)
 		end
 	end)

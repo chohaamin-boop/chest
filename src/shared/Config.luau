@@ -51,6 +51,27 @@ local Config = {
 		{ id = "logan", name = "로건" },
 		{ id = "mira", name = "미라" },
 	},
+	presentation = {
+		stepSeconds = 1.4, -- seconds the first chest takes to open
+		stepDecay = 0.75, -- each later chest opens this much faster
+		stepFloor = 0.35,
+		shakeBase = 0.15,
+		shakeGrow = 0.06,
+		shakeMax = 0.5,
+		particlesBase = 20,
+		particlesGrow = 12,
+		particlesMax = 90,
+		pitchBase = 1.0,
+		pitchStep = 0.07,
+		pitchMax = 1.6,
+		glowBoost = 1.8, -- glowing (rare) chests hit this much harder
+		colors = {
+			common = { r = 200, g = 210, b = 230 },
+			rare = { r = 255, g = 196, b = 64 },
+		},
+		-- Fill with asset ids ("rbxassetid://123") to enable sound; empty = silent.
+		sounds = { open = "", burst = "", chain = "" },
+	},
 	arrivalSeconds = 20,
 	rareChestChance = 0.2, -- share of arriving chests that are rare (glowing)
 }

@@ -1,0 +1,112 @@
+-- Plays the opening of a whole chain: camera flies to the stage, each chest
+-- rattles, bursts open, and the next one pops out faster and harder. Timing
+-- and strength come from Pacing (tested); this file only performs them.
+local RunService = game:GetService("RunService")
+local SoundService = game:GetService("SoundService")
+local TweenService = game:GetService("TweenService")
+local Workspace = game:GetService("Workspace")
+
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Pacing = require(Shared.Logic.Pacing)
+local Stage = require(script.Parent.Stage)
+
+local FLY_SECONDS = 0.7
+local HOLD_SECONDS = 0.9
+local PUNCH_FOV = 8
+
+local Cinematic = {}
+
+local function playSound(id: string, pitch: number)
+	if id == "" then
+		return
+	end
+	local sound = Instance.new("Sound")
+	sound.SoundId = id
+	sound.PlaybackSpeed = pitch
+	sound.Parent = SoundService
+	sound.Ended:Once(function()
+		sound:Destroy()
+	end)
+	sound:Play()
+end
+
+local function run(camera: Camera, chests: { string }, onStep: (number, number) -> ())
+	local stage = Stage.create()
+	local sounds = Config.presentation.sounds
+
+	-- The camera is driven every frame from one base CFrame plus a shake offset.
+	local base = Instance.new("CFrameValue")
+	base.Value = camera.CFrame
+	local shakePower, shakeLeft = 0, 0
+	local frame = RunService.RenderStepped:Connect(function(dt)
+		local offset = CFrame.identity
+		if shakeLeft > 0 then
+			shakeLeft -= dt
+			local power = shakePower * math.clamp(shakeLeft / 0.3, 0, 1)
+			offset = CFrame.new((math.random() - 0.5) * power, (math.random() - 0.5) * power, 0)
+		end
+		camera.CFrame = base.Value * offset
+	end)
+
+	local savedCFrame, savedFov, savedType = camera.CFrame, camera.FieldOfView, camera.CameraType
+	local function restore()
+		frame:Disconnect()
+		camera.FieldOfView = savedFov
+		camera.CameraType = savedType
+		base:Destroy()
+		stage.destroy()
+	end
+
+	local ok, err = pcall(function()
+		camera.CameraType = Enum.CameraType.Scriptable
+		TweenService:Create(base, TweenInfo.new(FLY_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+			Value = stage.cameraCFrame,
+		}):Play()
+		task.wait(FLY_SECONDS)
+
+		local chest = nil
+		for index, chestType in chests do
+			local step = Pacing.step(Config, chestType, index)
+			if chest then
+				chest.destroy()
+			end
+			chest = stage.spawnChest(step.color, Config.chests[chestType].glow, index > 1)
+			onStep(index, #chests)
+
+			chest.shake(step.seconds * 0.55, step.shake * 10)
+			playSound(sounds.open, step.pitch)
+			chest.open(step.seconds * 0.45)
+			chest.burst(step.particles)
+			playSound(sounds.burst, step.pitch)
+			if index > 1 then
+				playSound(sounds.chain, step.pitch)
+			end
+
+			shakePower, shakeLeft = step.shake * 1.2, 0.3
+			camera.FieldOfView = savedFov - PUNCH_FOV
+			TweenService:Create(camera, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { FieldOfView = savedFov }):Play()
+		end
+
+		task.wait(HOLD_SECONDS)
+		TweenService:Create(base, TweenInfo.new(FLY_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
+			Value = savedCFrame,
+		}):Play()
+		task.wait(FLY_SECONDS)
+	end)
+	restore()
+	if not ok then
+		warn(`[Cinematic] {err}`)
+	end
+end
+
+-- Yields until the whole chain has played and the camera is back.
+function Cinematic.play(chests: { string }, onStep: (number, number) -> ())
+	local camera = Workspace.CurrentCamera
+	if not camera or #chests == 0 then
+		return
+	end
+	run(camera, chests, onStep)
+end
+
+return Cinematic

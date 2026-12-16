@@ -59,3 +59,14 @@ T.test("only glowing chests use shadow mode", function()
 		T.eq(p.mode == "shadow", Config.chests[name].glow, name)
 	end
 end)
+
+T.test("presentation has a colour for every chest type and sane timings", function()
+	for name in Config.chests do
+		local c = Config.presentation.colors[name]
+		T.eq(type(c) == "table" and c.r ~= nil and c.g ~= nil and c.b ~= nil, true, name)
+	end
+	local p = Config.presentation
+	T.eq(p.stepFloor > 0 and p.stepFloor <= p.stepSeconds, true)
+	T.eq(p.stepDecay > 0 and p.stepDecay < 1, true)
+	T.eq(p.particlesMax >= p.particlesBase and p.shakeMax >= p.shakeBase and p.pitchMax >= p.pitchBase, true)
+end)
