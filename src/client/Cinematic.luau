@@ -17,7 +17,7 @@ local PUNCH_FOV = 8
 
 local Cinematic = {}
 
-local function run(camera: Camera, chests: { string }, onStep: (number, number) -> ())
+local function run(camera: Camera, chests: { string }, onStep: (number, number) -> (), groups: { any })
 	local stage = Stage.create()
 	local sounds = Config.presentation.sounds
 
@@ -74,6 +74,15 @@ local function run(camera: Camera, chests: { string }, onStep: (number, number) 
 			TweenService:Create(camera, TweenInfo.new(0.3, Enum.EasingStyle.Quad), { FieldOfView = savedFov }):Play()
 		end
 
+		-- Loot of one kind comes out together as one label, smallest haul first.
+		local interval = Pacing.itemInterval(Config, #groups)
+		task.wait(0.3)
+		for i, group in groups do
+			stage.popItem(`{group.name} x{group.count}`, i, #groups)
+			Sfx.play(sounds.item, 1 + 0.05 * (i - 1))
+			task.wait(interval)
+		end
+
 		task.wait(HOLD_SECONDS)
 		TweenService:Create(base, TweenInfo.new(FLY_SECONDS, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut), {
 			Value = savedCFrame,
@@ -87,12 +96,12 @@ local function run(camera: Camera, chests: { string }, onStep: (number, number) 
 end
 
 -- Yields until the whole chain has played and the camera is back.
-function Cinematic.play(chests: { string }, onStep: (number, number) -> ())
+function Cinematic.play(chests: { string }, onStep: (number, number) -> (), groups: { any })
 	local camera = Workspace.CurrentCamera
 	if not camera or #chests == 0 then
 		return
 	end
-	run(camera, chests, onStep)
+	run(camera, chests, onStep, groups)
 end
 
 return Cinematic

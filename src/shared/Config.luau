@@ -65,7 +65,7 @@ local Config = {
 		pitchStep = 0.07,
 		pitchMax = 1.6,
 		glowBoost = 1.8, -- glowing (rare) chests hit this much harder
-		itemSeconds = 0.3, -- gap between loot items popping out
+		itemSeconds = 0.45, -- gap between loot items popping out
 		itemTotalMax = 2.4, -- whole loot reveal never takes longer than this
 		colors = {
 			common = { r = 200, g = 210, b = 230 },

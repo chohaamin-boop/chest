@@ -188,6 +188,34 @@ function Stage.create()
 		return chest
 	end
 
+	-- A label that pops out of the chest and settles at `slot` (0..1 across the
+	-- arc). It lives in the stage folder, so stage.destroy() removes it too.
+	function stage.popItem(text: string, slot: number, slots: number)
+		local gap = math.min(3.4, 14 / math.max(slots, 1))
+		local x = (slot - (slots + 1) / 2) * gap
+		local anchor = newPart(folder, Vector3.new(0.2, 0.2, 0.2), GOLD)
+		anchor.Transparency = 1
+		anchor.Position = ORIGIN + Vector3.new(0, 2.4, 0)
+		local gui = Instance.new("BillboardGui")
+		gui.Size = UDim2.fromOffset(190, 64)
+		gui.AlwaysOnTop = true
+		gui.Adornee = anchor
+		gui.Parent = anchor
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.fromScale(1, 1)
+		label.BackgroundTransparency = 1
+		label.Text = text
+		label.Font = Enum.Font.GothamBlack
+		label.TextScaled = true
+		label.TextColor3 = Color3.fromRGB(255, 226, 120)
+		label.TextStrokeTransparency = 0.3
+		label.TextTransparency = 1
+		label.Parent = gui
+		tween(label, 0.15, { TextTransparency = 0 })
+		-- Up and out, overshooting a little before settling.
+		tween(anchor, 0.45, { Position = ORIGIN + Vector3.new(x, 4.6, 0) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+	end
+
 	function stage.destroy()
 		folder:Destroy()
 	end
