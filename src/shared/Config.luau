@@ -52,6 +52,7 @@ local Config = {
 		{ id = "mira", name = "미라" },
 	},
 	arrivalSeconds = 20,
+	rareChestChance = 0.2, -- share of arriving chests that are rare (glowing)
 }
 
 return Config
