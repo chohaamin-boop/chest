@@ -35,4 +35,14 @@ function Pacing.totalSeconds(config: any, chests: { string }): number
 	return total
 end
 
+-- Seconds between loot items popping out; shrinks for big pools so the reveal
+-- never takes longer than itemTotalMax.
+function Pacing.itemInterval(config: any, count: number): number
+	local p = config.presentation
+	if count <= 0 then
+		return p.itemSeconds
+	end
+	return math.min(p.itemSeconds, p.itemTotalMax / count)
+end
+
 return Pacing

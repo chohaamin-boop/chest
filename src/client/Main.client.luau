@@ -5,6 +5,8 @@ local Shared = ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Ui = require(script.Parent.Ui)
 local Cinematic = require(script.Parent.Cinematic)
+local Sfx = require(script.Parent.Sfx)
+local Pacing = require(Shared.Logic.Pacing)
 
 local Remotes = ReplicatedStorage:WaitForChild("Remotes")
 local ui = Ui.create()
@@ -46,6 +48,8 @@ local function settle(chests: { string }, pool: { any })
 			text ..= `\n\n의심도 {math.floor(r.suspicion)}`
 		end
 		ui.showSummary(text, finishRound)
+	end, Pacing.itemInterval(Config, #pool), function()
+		Sfx.play(Config.presentation.sounds.item, 1)
 	end)
 end
 

@@ -65,12 +65,14 @@ local Config = {
 		pitchStep = 0.07,
 		pitchMax = 1.6,
 		glowBoost = 1.8, -- glowing (rare) chests hit this much harder
+		itemSeconds = 0.3, -- gap between loot items popping out
+		itemTotalMax = 2.4, -- whole loot reveal never takes longer than this
 		colors = {
 			common = { r = 200, g = 210, b = 230 },
 			rare = { r = 255, g = 196, b = 64 },
 		},
 		-- Fill with asset ids ("rbxassetid://123") to enable sound; empty = silent.
-		sounds = { open = "", burst = "", chain = "" },
+		sounds = { open = "", burst = "rbxassetid://9015096840", chain = "rbxassetid://9015096840", item = "rbxassetid://116841971399984" },
 	},
 	arrivalSeconds = 20,
 	rareChestChance = 0.2, -- share of arriving chests that are rare (glowing)

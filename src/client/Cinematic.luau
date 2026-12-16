@@ -2,7 +2,6 @@
 -- rattles, bursts open, and the next one pops out faster and harder. Timing
 -- and strength come from Pacing (tested); this file only performs them.
 local RunService = game:GetService("RunService")
-local SoundService = game:GetService("SoundService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
@@ -10,26 +9,13 @@ local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Config = require(Shared.Config)
 local Pacing = require(Shared.Logic.Pacing)
 local Stage = require(script.Parent.Stage)
+local Sfx = require(script.Parent.Sfx)
 
 local FLY_SECONDS = 0.7
 local HOLD_SECONDS = 0.9
 local PUNCH_FOV = 8
 
 local Cinematic = {}
-
-local function playSound(id: string, pitch: number)
-	if id == "" then
-		return
-	end
-	local sound = Instance.new("Sound")
-	sound.SoundId = id
-	sound.PlaybackSpeed = pitch
-	sound.Parent = SoundService
-	sound.Ended:Once(function()
-		sound:Destroy()
-	end)
-	sound:Play()
-end
 
 local function run(camera: Camera, chests: { string }, onStep: (number, number) -> ())
 	local stage = Stage.create()
@@ -75,12 +61,12 @@ local function run(camera: Camera, chests: { string }, onStep: (number, number) 
 			onStep(index, #chests)
 
 			chest.shake(step.seconds * 0.55, step.shake * 10)
-			playSound(sounds.open, step.pitch)
+			Sfx.play(sounds.open, step.pitch)
 			chest.open(step.seconds * 0.45)
 			chest.burst(step.particles)
-			playSound(sounds.burst, step.pitch)
+			Sfx.play(sounds.burst, step.pitch)
 			if index > 1 then
-				playSound(sounds.chain, step.pitch)
+				Sfx.play(sounds.chain, step.pitch)
 			end
 
 			shakePower, shakeLeft = step.shake * 1.2, 0.3

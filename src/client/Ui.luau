@@ -116,6 +116,7 @@ function Ui.create()
 	local ui = {}
 	local arrivalButtons: { [string]: any } = {}
 
+	local poolToken = 0 -- invalidates a loot reveal still running when the panel is replaced
 	local function clearCenter()
 		for _, child in center:GetChildren() do
 			if not child:IsA("UICorner") then
@@ -196,8 +197,12 @@ function Ui.create()
 		end
 	end
 
-	function ui.showPool(chests: { string }, pool: { any }, onConfirm: ({ number }) -> ())
+	-- Items pop out one at a time, `interval` seconds apart; onItem fires for each
+	-- (used for the pop sound). Confirm only appears once everything is out.
+	function ui.showPool(chests: { string }, pool: { any }, onConfirm: ({ number }) -> (), interval: number, onItem: () -> ())
 		clearCenter()
+		poolToken += 1
+		local token = poolToken
 		center.Visible = true
 		label(center, `열렸어요! 상자 {#chests}개`, UDim2.new(1, 0, 0, 36), UDim2.fromOffset(0, 8))
 		label(center, "내가 챙길 것을 고르세요. 나머지는 모험가에게 줘요.", UDim2.new(1, -40, 0, 30), UDim2.fromOffset(20, 44))
@@ -210,15 +215,7 @@ function Ui.create()
 		}, center)
 		make("UIListLayout", { Padding = UDim.new(0, 4) }, list)
 		local keep: { [number]: boolean } = {}
-		for i, item in pool do
-			local b
-			b = button(list, `{item.name} ({item.value})`, UDim2.new(1, -8, 0, 32), function()
-				keep[i] = not keep[i]
-				b.BackgroundColor3 = if keep[i] then ACCENT else PANEL
-				b.TextColor3 = if keep[i] then Color3.new(0, 0, 0) else TEXT
-			end)
-		end
-		button(center, "확정", UDim2.fromOffset(160, 40), function()
+		local confirm = button(center, "확정", UDim2.fromOffset(160, 40), function()
 			local indices = {}
 			for i = 1, #pool do
 				if keep[i] then
@@ -226,7 +223,28 @@ function Ui.create()
 				end
 			end
 			onConfirm(indices)
-		end).Position = UDim2.new(0.5, -80, 1, -56)
+		end)
+		confirm.Position = UDim2.new(0.5, -80, 1, -56)
+		confirm.Visible = false
+		task.spawn(function()
+			for i, item in pool do
+				if token ~= poolToken then
+					return -- the panel was replaced meanwhile
+				end
+				local b
+				b = button(list, `{item.name} ({item.value})`, UDim2.new(1, -8, 0, 32), function()
+					keep[i] = not keep[i]
+					b.BackgroundColor3 = if keep[i] then ACCENT else PANEL
+					b.TextColor3 = if keep[i] then Color3.new(0, 0, 0) else TEXT
+				end)
+				list.CanvasPosition = Vector2.new(0, math.huge)
+				onItem()
+				task.wait(interval)
+			end
+			if token == poolToken then
+				confirm.Visible = true
+			end
+		end)
 	end
 
 	function ui.showSummary(text: string, onClose: () -> ())

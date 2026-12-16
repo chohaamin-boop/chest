@@ -17,6 +17,8 @@ local cfg = {
 		pitchStep = 0.1,
 		pitchMax = 1.3,
 		glowBoost = 2,
+		itemSeconds = 0.3,
+		itemTotalMax = 2.4,
 		colors = { common = { r = 200, g = 210, b = 230 }, rare = { r = 255, g = 200, b = 70 } },
 	},
 }
@@ -72,4 +74,17 @@ T.test("total chain time adds every step", function()
 	local t = Pacing.totalSeconds(cfg, { "common", "common" })
 	T.near(t, 1.2 + 1.2 * 0.8, 1e-9)
 	T.eq(Pacing.totalSeconds(cfg, {}), 0)
+end)
+
+T.test("items reveal at the base interval when the pool is small", function()
+	T.near(Pacing.itemInterval(cfg, 3), 0.3, 1e-9)
+end)
+
+T.test("a big pool is sped up so the whole reveal stays within the cap", function()
+	local n = 20
+	T.near(Pacing.itemInterval(cfg, n) * n, 2.4, 1e-9)
+end)
+
+T.test("an empty pool does not divide by zero", function()
+	T.eq(Pacing.itemInterval(cfg, 0), 0.3)
 end)
