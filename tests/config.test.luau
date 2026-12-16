@@ -70,3 +70,12 @@ T.test("presentation has a colour for every chest type and sane timings", functi
 	T.eq(p.stepDecay > 0 and p.stepDecay < 1, true)
 	T.eq(p.particlesMax >= p.particlesBase and p.shakeMax >= p.shakeBase and p.pitchMax >= p.pitchBase, true)
 end)
+
+T.test("every loot kind has a display entry (label, emoji, icon slot)", function()
+	for chestName, chest in Config.chests do
+		for _, entry in chest.loot do
+			local item = Config.items[entry.name]
+			T.eq(item ~= nil and type(item.label) == "string" and type(item.emoji) == "string" and type(item.icon) == "string", true, chestName .. "/" .. entry.name)
+		end
+	end
+end)

@@ -2,6 +2,7 @@
 -- reports clicks; it never decides anything. Replace with Studio-made UI later
 -- by keeping this same function surface.
 local Players = game:GetService("Players")
+local ItemView = require(script.Parent.ItemView)
 
 local CELL = 14
 local BG = Color3.fromRGB(32, 34, 44)
@@ -214,11 +215,17 @@ function Ui.create()
 		local keep: { [number]: boolean } = {}
 		for i, group in groups do
 			local b
-			b = button(list, `{group.name} x{group.count}  ({group.total})`, UDim2.new(1, -8, 0, 32), function()
+			b = button(list, `      {ItemView.lookup(group.name).label} x{group.count}  ({group.total})`, UDim2.new(1, -8, 0, 32), function()
 				keep[i] = not keep[i]
 				b.BackgroundColor3 = if keep[i] then ACCENT else PANEL
 				b.TextColor3 = if keep[i] then Color3.new(0, 0, 0) else TEXT
 			end)
+			local box = Instance.new("Frame")
+			box.BackgroundTransparency = 1
+			box.Size = UDim2.fromOffset(24, 24)
+			box.Position = UDim2.fromOffset(10, 4)
+			box.Parent = b
+			ItemView.addIcon(box, group.name)
 		end
 		button(center, "확정", UDim2.fromOffset(160, 40), function()
 			local indices = {}

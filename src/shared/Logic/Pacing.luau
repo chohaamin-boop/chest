@@ -45,4 +45,12 @@ function Pacing.itemInterval(config: any, count: number): number
 	return math.min(p.itemSeconds, p.itemTotalMax / count)
 end
 
+-- Sideways offset of the i-th of n loot labels, centred on the chest. Crowded
+-- rows squeeze together so they always fit inside itemRowWidth.
+function Pacing.itemSlotX(config: any, index: number, count: number): number
+	local p = config.presentation
+	local gap = math.min(p.itemGap, p.itemRowWidth / math.max(count, 1))
+	return (index - (count + 1) / 2) * gap
+end
+
 return Pacing

@@ -1,12 +1,16 @@
--- The 3D stage and the chest model, built from basic parts and only ever
--- created on this client. Swap the part-building inside `spawnChest` for a
+-- The chest and its loot, built from basic parts right in the player's world
+-- (no separate room) and only ever created on this client. Swap the part-building inside `spawnChest` for a
 -- hand-made model later; the functions it returns (shake, open, burst,
 -- destroy) are all the rest of the game relies on.
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
 
-local ORIGIN = Vector3.new(0, 300, 0) -- far above the baseplate, out of sight of other things
+local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
+local Config = require(Shared.Config)
+local Pacing = require(Shared.Logic.Pacing)
+local ItemView = require(script.Parent.ItemView)
+
 local OPEN_ANGLE = math.rad(112)
 local HINGE = CFrame.new(0, 1, -1.5) -- back edge of the base, where the lid pivots
 local LID_CENTER = CFrame.new(0, 0.5, 1.5)
@@ -47,24 +51,15 @@ local function toColor(c: { r: number, g: number, b: number }): Color3
 	return Color3.fromRGB(c.r, c.g, c.b)
 end
 
-function Stage.create()
+-- `origin` is where the chest stands on the ground; its +Z side faces the viewer.
+function Stage.create(origin: CFrame)
 	local folder = Instance.new("Folder")
 	folder.Name = "ChestStage"
 	folder.Parent = Workspace
 
-	local floor = newPart(folder, Vector3.new(26, 1, 26), Color3.fromRGB(38, 40, 52), Enum.Material.Slate)
-	floor.CFrame = CFrame.new(ORIGIN - Vector3.new(0, 0.5, 0))
-	local lamp = newPart(folder, Vector3.new(1, 1, 1), Color3.new(1, 1, 1))
-	lamp.Transparency = 1
-	lamp.CFrame = CFrame.new(ORIGIN + Vector3.new(0, 14, 6))
-	local lampLight = Instance.new("PointLight")
-	lampLight.Range = 40
-	lampLight.Brightness = 1.2
-	lampLight.Parent = lamp
-
 	local stage = {}
 	-- Camera sits in front of the chest, slightly above, looking at its lid.
-	stage.cameraCFrame = CFrame.lookAt(ORIGIN + Vector3.new(0, 3.4, 7), ORIGIN + Vector3.new(0, 1.7, 0))
+	stage.cameraCFrame = origin * CFrame.lookAt(Vector3.new(0, 3.4, 7), Vector3.new(0, 1.7, 0))
 
 	function stage.spawnChest(colorRgb: { r: number, g: number, b: number }, glow: boolean, rise: boolean)
 		local color = toColor(colorRgb)
@@ -117,7 +112,7 @@ function Stage.create()
 		local shakeOffset = CFrame.identity
 		local angle = 0
 		local function apply()
-			local root = CFrame.new(ORIGIN + Vector3.new(0, rootOffset, 0)) * shakeOffset
+			local root = origin * CFrame.new(0, rootOffset, 0) * shakeOffset
 			base.CFrame = root * CFrame.new(0, 1, 0)
 			bandFront.CFrame = root * CFrame.new(0, 1, 1.0)
 			bandBack.CFrame = root * CFrame.new(0, 1, -1.0)
@@ -188,32 +183,54 @@ function Stage.create()
 		return chest
 	end
 
-	-- A label that pops out of the chest and settles at `slot` (0..1 across the
-	-- arc). It lives in the stage folder, so stage.destroy() removes it too.
-	function stage.popItem(text: string, slot: number, slots: number)
-		local gap = math.min(3.4, 14 / math.max(slots, 1))
-		local x = (slot - (slots + 1) / 2) * gap
+	-- Loot of one kind flies out of the open chest in an arc and hangs above it:
+	-- icon, with "x3" underneath. It lives in the stage folder, so
+	-- stage.destroy() removes it too.
+	function stage.popItem(group: { name: string, count: number }, slot: number, slots: number)
+		local landing = Vector3.new(Pacing.itemSlotX(Config, slot, slots), 4.8, 1.2)
+		local start = Vector3.new(0, 2.4, 0)
 		local anchor = newPart(folder, Vector3.new(0.2, 0.2, 0.2), GOLD)
 		anchor.Transparency = 1
-		anchor.Position = ORIGIN + Vector3.new(0, 2.4, 0)
+		anchor.CFrame = origin * CFrame.new(start)
+
 		local gui = Instance.new("BillboardGui")
-		gui.Size = UDim2.fromOffset(190, 64)
+		gui.Size = UDim2.fromOffset(110, 120)
 		gui.AlwaysOnTop = true
 		gui.Adornee = anchor
 		gui.Parent = anchor
-		local label = Instance.new("TextLabel")
-		label.Size = UDim2.fromScale(1, 1)
-		label.BackgroundTransparency = 1
-		label.Text = text
-		label.Font = Enum.Font.GothamBlack
-		label.TextScaled = true
-		label.TextColor3 = Color3.fromRGB(255, 226, 120)
-		label.TextStrokeTransparency = 0.3
-		label.TextTransparency = 1
-		label.Parent = gui
-		tween(label, 0.15, { TextTransparency = 0 })
-		-- Up and out, overshooting a little before settling.
-		tween(anchor, 0.45, { Position = ORIGIN + Vector3.new(x, 4.6, 0) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		local scale = Instance.new("UIScale")
+		scale.Scale = 0.2
+		scale.Parent = gui
+		local iconBox = Instance.new("Frame")
+		iconBox.BackgroundTransparency = 1
+		iconBox.Size = UDim2.fromOffset(84, 84)
+		iconBox.Position = UDim2.fromOffset(13, 0)
+		iconBox.Parent = gui
+		ItemView.addIcon(iconBox, group.name)
+		local count = Instance.new("TextLabel")
+		count.BackgroundTransparency = 1
+		count.Size = UDim2.fromOffset(110, 32)
+		count.Position = UDim2.fromOffset(0, 86)
+		count.Text = `x{group.count}`
+		count.Font = Enum.Font.GothamBlack
+		count.TextSize = 30
+		count.TextColor3 = Color3.fromRGB(255, 226, 120)
+		count.TextStrokeTransparency = 0.2
+		count.Parent = gui
+
+		tween(scale, 0.35, { Scale = 1 }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+		-- Straight line from chest to landing spot plus a hump on top = a throw.
+		local duration, hump = 0.6, 3.2
+		task.spawn(function()
+			local elapsed = 0
+			while elapsed < duration do
+				elapsed += RunService.Heartbeat:Wait()
+				local t = math.min(elapsed / duration, 1)
+				local eased = 1 - (1 - t) * (1 - t)
+				local pos = start:Lerp(landing, eased) + Vector3.new(0, hump * math.sin(math.pi * t), 0)
+				anchor.CFrame = origin * CFrame.new(pos)
+			end
+		end)
 	end
 
 	function stage.destroy()

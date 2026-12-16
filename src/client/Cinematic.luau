@@ -1,6 +1,7 @@
 -- Plays the opening of a whole chain: camera flies to the stage, each chest
 -- rattles, bursts open, and the next one pops out faster and harder. Timing
 -- and strength come from Pacing (tested); this file only performs them.
+local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 local Workspace = game:GetService("Workspace")
@@ -11,14 +12,33 @@ local Pacing = require(Shared.Logic.Pacing)
 local Stage = require(script.Parent.Stage)
 local Sfx = require(script.Parent.Sfx)
 
-local FLY_SECONDS = 0.7
+local FLY_SECONDS = 0.6
+local STAGE_DISTANCE = 11 -- how far in front of the player the chest appears
 local HOLD_SECONDS = 0.9
 local PUNCH_FOV = 8
 
 local Cinematic = {}
 
+-- The chest stands on the ground in front of where the player is looking.
+local function stageOrigin(camera: Camera): CFrame
+	local character = Players.LocalPlayer.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	local look = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
+	look = if look.Magnitude > 0.01 then look.Unit else Vector3.new(0, 0, -1)
+	local from = if root then root.Position else camera.CFrame.Position - Vector3.new(0, 3, 0)
+	local spot = from + look * STAGE_DISTANCE
+
+	local params = RaycastParams.new()
+	params.FilterType = Enum.RaycastFilterType.Exclude
+	params.FilterDescendantsInstances = if character then { character } else {}
+	local hit = Workspace:Raycast(spot + Vector3.new(0, 30, 0), Vector3.new(0, -80, 0), params)
+	local ground = if hit then hit.Position.Y else from.Y - 3
+	local position = Vector3.new(spot.X, ground, spot.Z)
+	return CFrame.lookAt(position, position + look)
+end
+
 local function run(camera: Camera, chests: { string }, onStep: (number, number) -> (), groups: { any })
-	local stage = Stage.create()
+	local stage = Stage.create(stageOrigin(camera))
 	local sounds = Config.presentation.sounds
 
 	-- The camera is driven every frame from one base CFrame plus a shake offset.
@@ -78,7 +98,7 @@ local function run(camera: Camera, chests: { string }, onStep: (number, number) 
 		local interval = Pacing.itemInterval(Config, #groups)
 		task.wait(0.3)
 		for i, group in groups do
-			stage.popItem(`{group.name} x{group.count}`, i, #groups)
+			stage.popItem(group, i, #groups)
 			Sfx.play(sounds.item, 1 + 0.05 * (i - 1))
 			task.wait(interval)
 		end

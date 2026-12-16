@@ -51,6 +51,15 @@ local Config = {
 		{ id = "logan", name = "로건" },
 		{ id = "mira", name = "미라" },
 	},
+	-- How each loot kind looks. Fill `icon` with "rbxassetid://<image id>" to use a
+	-- picture; while it is empty the emoji is shown instead.
+	items = {
+		copper = { label = "구리", emoji = "🟤", icon = "" },
+		silver = { label = "은", emoji = "⚪", icon = "" },
+		gem = { label = "보석", emoji = "💎", icon = "" },
+		relic = { label = "유물", emoji = "🏺", icon = "" },
+	},
+
 	presentation = {
 		stepSeconds = 1.4, -- seconds the first chest takes to open
 		stepDecay = 0.75, -- each later chest opens this much faster
@@ -67,6 +76,8 @@ local Config = {
 		glowBoost = 1.8, -- glowing (rare) chests hit this much harder
 		itemSeconds = 0.45, -- gap between loot items popping out
 		itemTotalMax = 2.4, -- whole loot reveal never takes longer than this
+		itemGap = 3, -- studs between loot labels above the chest
+		itemRowWidth = 12, -- the row never gets wider than this
 		colors = {
 			common = { r = 200, g = 210, b = 230 },
 			rare = { r = 255, g = 196, b = 64 },

@@ -19,6 +19,8 @@ local cfg = {
 		glowBoost = 2,
 		itemSeconds = 0.3,
 		itemTotalMax = 2.4,
+		itemGap = 3,
+		itemRowWidth = 12,
 		colors = { common = { r = 200, g = 210, b = 230 }, rare = { r = 255, g = 200, b = 70 } },
 	},
 }
@@ -87,4 +89,19 @@ end)
 
 T.test("an empty pool does not divide by zero", function()
 	T.eq(Pacing.itemInterval(cfg, 0), 0.3)
+end)
+
+T.test("item slots are centred and evenly spaced", function()
+	T.near(Pacing.itemSlotX(cfg, 1, 3), -3, 1e-9)
+	T.near(Pacing.itemSlotX(cfg, 2, 3), 0, 1e-9)
+	T.near(Pacing.itemSlotX(cfg, 3, 3), 3, 1e-9)
+end)
+
+T.test("a single item sits in the middle", function()
+	T.near(Pacing.itemSlotX(cfg, 1, 1), 0, 1e-9)
+end)
+
+T.test("many items squeeze together to stay inside the row width", function()
+	local first, last = Pacing.itemSlotX(cfg, 1, 10), Pacing.itemSlotX(cfg, 10, 10)
+	T.eq(last - first <= cfg.presentation.itemRowWidth, true)
 end)
