@@ -8,9 +8,9 @@ local Config = {
 			chainChance = 0.05, -- early game: almost always a single chest
 			rolls = 2,
 			loot = {
-				{ name = "copper", value = 10, weight = 70 },
-				{ name = "silver", value = 25, weight = 25 },
-				{ name = "gem", value = 60, weight = 5 },
+				{ name = "coin", value = 10, weight = 70 },
+				{ name = "gem", value = 25, weight = 25 },
+				{ name = "emerald", value = 60, weight = 5 },
 			},
 		},
 		rare = {
@@ -18,9 +18,9 @@ local Config = {
 			chainChance = 0.15,
 			rolls = 3,
 			loot = {
-				{ name = "silver", value = 25, weight = 50 },
-				{ name = "gem", value = 60, weight = 35 },
-				{ name = "relic", value = 150, weight = 15 },
+				{ name = "gem", value = 25, weight = 50 },
+				{ name = "emerald", value = 60, weight = 35 },
+				{ name = "diamond", value = 150, weight = 15 },
 			},
 		},
 	},
@@ -54,10 +54,10 @@ local Config = {
 	-- How each loot kind looks. Fill `icon` with "rbxassetid://<image id>" to use a
 	-- picture; while it is empty the emoji is shown instead.
 	items = {
-		copper = { label = "구리", emoji = "🟤", icon = "" },
-		silver = { label = "은", emoji = "⚪", icon = "" },
-		gem = { label = "보석", emoji = "💎", icon = "" },
-		relic = { label = "유물", emoji = "🏺", icon = "" },
+		coin = { label = "코인", emoji = "🪙", icon = "" }, -- decal id 14861633855: needs the image id,
+		gem = { label = "보석", emoji = "🔷", icon = "" }, -- decal id 1012085564,
+		emerald = { label = "에메랄드", emoji = "🟢", icon = "" }, -- decal id 4496463386,
+		diamond = { label = "다이아", emoji = "💎", icon = "" }, -- decal id 8071465796,
 	},
 
 	presentation = {
