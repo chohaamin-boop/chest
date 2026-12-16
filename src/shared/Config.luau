@@ -34,7 +34,7 @@ local Config = {
 
 	suspicion = {
 		max = 100,
-		gainScale = 60, -- suspicion added when the adventurer receives nothing of what they expected
+		gainScale = 30, -- suspicion added when the adventurer receives nothing of what they expected (60 felt too harsh: playtest showed half-skimming gave 41)
 		trustMax = 10,
 		trustGain = 1, -- per fully honest settlement
 		trustMaxReduction = 0.6, -- at max trust, suspicion gain is cut by 60%

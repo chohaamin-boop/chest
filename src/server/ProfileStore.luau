@@ -6,7 +6,13 @@ local DataStoreService = game:GetService("DataStoreService")
 local Shared = game:GetService("ReplicatedStorage"):WaitForChild("Shared")
 local Profile = require(Shared.Logic.Profile)
 
-local store = DataStoreService:GetDataStore("ChestProfile_v1")
+-- GetDataStore itself throws in an unpublished place or without API access, so
+-- it must not run unguarded at require time. nil means "no saving available".
+local okStore, store = pcall(DataStoreService.GetDataStore, DataStoreService, "ChestProfile_v1")
+if not okStore then
+	warn(`[ProfileStore] DataStore unavailable, progress will not be saved: {store}`)
+	store = nil
+end
 
 local ATTEMPTS = 3
 
@@ -18,6 +24,9 @@ end
 
 -- Returns (profile, nil) or (nil, "load_failed").
 function ProfileStore.load(player: Player): (any?, string?)
+	if not store then
+		return nil, "load_failed" -- retrying cannot help
+	end
 	for attempt = 1, ATTEMPTS do
 		local ok, data = pcall(store.GetAsync, store, keyFor(player))
 		if ok then
@@ -32,6 +41,9 @@ function ProfileStore.load(player: Player): (any?, string?)
 end
 
 function ProfileStore.save(player: Player, profile: any): boolean
+	if not store then
+		return false
+	end
 	for attempt = 1, ATTEMPTS do
 		local ok, err = pcall(store.UpdateAsync, store, keyFor(player), function()
 			return profile

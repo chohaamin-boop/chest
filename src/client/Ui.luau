@@ -3,7 +3,7 @@
 -- by keeping this same function surface.
 local Players = game:GetService("Players")
 
-local CELL = 18
+local CELL = 14
 local BG = Color3.fromRGB(32, 34, 44)
 local PANEL = Color3.fromRGB(48, 52, 66)
 local ACCENT = Color3.fromRGB(255, 200, 80)
@@ -77,14 +77,17 @@ function Ui.create()
 	local coins = label(top, "코인 0", UDim2.fromOffset(160, 44), UDim2.fromOffset(12, 0))
 	coins.TextXAlignment = Enum.TextXAlignment.Left
 	local upgradeButton = button(top, "", UDim2.fromOffset(260, 32), function() end)
-	upgradeButton.Position = UDim2.new(1, -272, 0, 6)
+	-- Top-center: the default Roblox player list covers the top-right corner.
+	upgradeButton.AnchorPoint = Vector2.new(0.5, 0)
+	upgradeButton.Position = UDim2.new(0.5, 0, 0, 6)
 	local upgradeClick: () -> () = function() end
 	upgradeButton.Activated:Connect(function()
 		upgradeClick()
 	end)
 
 	local arrivals = make("Frame", {
-		Position = UDim2.fromOffset(12, 56),
+		-- Mid-left: the default Roblox chat window sits in the top-left corner.
+		Position = UDim2.new(0, 12, 0.45, 0),
 		Size = UDim2.fromOffset(230, 300),
 		BackgroundTransparency = 1,
 	}, gui)
@@ -93,7 +96,7 @@ function Ui.create()
 	local center = make("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.52),
-		Size = UDim2.fromOffset(560, 440),
+		Size = UDim2.fromOffset(560, 350),
 		BackgroundColor3 = BG,
 		Visible = false,
 	}, gui)
@@ -161,8 +164,8 @@ function Ui.create()
 
 		local lock = make("Frame", {
 			BackgroundColor3 = PANEL,
-			Size = UDim2.fromOffset(150, 150),
-			Position = UDim2.new(0.5, -75, 0, 96),
+			Size = UDim2.fromOffset(120, 120),
+			Position = UDim2.new(0.5, -60, 0, 84),
 		}, center)
 		make("UICorner", { CornerRadius = UDim.new(0, 10) }, lock)
 		local silhouette = view.puzzle.mode == "shadow"
@@ -170,8 +173,8 @@ function Ui.create()
 
 		local row = make("Frame", {
 			BackgroundTransparency = 1,
-			Size = UDim2.new(1, -40, 0, 120),
-			Position = UDim2.fromOffset(20, 280),
+			Size = UDim2.new(1, -40, 0, 100),
+			Position = UDim2.fromOffset(20, 214),
 		}, center)
 		make("UIListLayout", {
 			FillDirection = Enum.FillDirection.Horizontal,
@@ -179,7 +182,7 @@ function Ui.create()
 			Padding = UDim.new(0, 12),
 		}, row)
 		for i, candidate in view.puzzle.candidates do
-			local b = button(row, "", UDim2.fromOffset(110, 110), function()
+			local b = button(row, "", UDim2.fromOffset(94, 94), function()
 				onChoose(i)
 			end)
 			drawShape(b, candidate.shape, TEXT)
@@ -193,7 +196,7 @@ function Ui.create()
 		label(center, "내가 챙길 것을 고르세요. 나머지는 모험가에게 줘요.", UDim2.new(1, -40, 0, 30), UDim2.fromOffset(20, 44))
 		local list = make("ScrollingFrame", {
 			BackgroundTransparency = 1,
-			Size = UDim2.new(1, -40, 0, 270),
+			Size = UDim2.new(1, -40, 0, 190),
 			Position = UDim2.fromOffset(20, 84),
 			AutomaticCanvasSize = Enum.AutomaticSize.Y,
 			CanvasSize = UDim2.new(),
@@ -222,7 +225,7 @@ function Ui.create()
 	function ui.showSummary(text: string, onClose: () -> ())
 		clearCenter()
 		center.Visible = true
-		label(center, text, UDim2.new(1, -60, 0, 260), UDim2.fromOffset(30, 60))
+		label(center, text, UDim2.new(1, -60, 0, 170), UDim2.fromOffset(30, 60))
 		button(center, "닫기", UDim2.fromOffset(160, 40), onClose).Position = UDim2.new(0.5, -80, 1, -56)
 	end
 
