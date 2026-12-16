@@ -13,26 +13,29 @@ local Stage = require(script.Parent.Stage)
 local Sfx = require(script.Parent.Sfx)
 
 local FLY_SECONDS = 0.6
-local STAGE_DISTANCE = 11 -- how far in front of the player the chest appears
+-- The chest appears this far in front of the *camera*, i.e. between the camera
+-- and the player. The stage camera then sits about one stud ahead of the normal
+-- one, so it barely moves and never has to swim through the character.
+local STAGE_DISTANCE = 8
 local HOLD_SECONDS = 0.9
 local PUNCH_FOV = 8
 
 local Cinematic = {}
 
--- The chest stands on the ground in front of where the player is looking.
+-- The chest stands on the ground right in front of the camera.
 local function stageOrigin(camera: Camera): CFrame
 	local character = Players.LocalPlayer.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
 	local look = camera.CFrame.LookVector * Vector3.new(1, 0, 1)
 	look = if look.Magnitude > 0.01 then look.Unit else Vector3.new(0, 0, -1)
-	local from = if root then root.Position else camera.CFrame.Position - Vector3.new(0, 3, 0)
-	local spot = from + look * STAGE_DISTANCE
+	local cameraPosition = camera.CFrame.Position
+	local spot = cameraPosition + look * STAGE_DISTANCE
 
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
 	params.FilterDescendantsInstances = if character then { character } else {}
 	local hit = Workspace:Raycast(spot + Vector3.new(0, 30, 0), Vector3.new(0, -80, 0), params)
-	local ground = if hit then hit.Position.Y else from.Y - 3
+	local ground = if hit then hit.Position.Y elseif root then root.Position.Y - 3 else cameraPosition.Y - 6
 	local position = Vector3.new(spot.X, ground, spot.Z)
 	return CFrame.lookAt(position, position + look)
 end

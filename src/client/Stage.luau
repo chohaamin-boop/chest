@@ -59,7 +59,7 @@ function Stage.create(origin: CFrame)
 
 	local stage = {}
 	-- Camera sits in front of the chest, slightly above, looking at its lid.
-	stage.cameraCFrame = origin * CFrame.lookAt(Vector3.new(0, 3.4, 7), Vector3.new(0, 1.7, 0))
+	stage.cameraCFrame = origin * CFrame.lookAt(Vector3.new(0, 4.4, 7), Vector3.new(0, 2.2, 0))
 
 	function stage.spawnChest(colorRgb: { r: number, g: number, b: number }, glow: boolean, rise: boolean)
 		local color = toColor(colorRgb)
