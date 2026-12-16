@@ -24,7 +24,7 @@ function RoundService.start(deps: any, remotes: any, sessions: { [Player]: any }
 		for id, chestType in session.arrived do
 			table.insert(arrivals, Adventurers.arrivalPayload(config, id, chestType))
 		end
-		return { profile = session.profile, arrivals = arrivals }
+		return { profile = session.profile, arrivals = arrivals, notice = session.notice }
 	end
 
 	remotes.StartRound.OnServerInvoke = function(player, adventurerId)

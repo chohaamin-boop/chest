@@ -38,15 +38,18 @@ local function onPlayerAdded(player: Player)
 		return -- left while loading
 	end
 	local saveable = profile ~= nil
+	local notice: string? = nil
 	if not profile then
 		-- Never overwrite real progress with an empty profile: play, but don't save.
 		profile = Profile.new()
 		warn(`[Main] {player.Name}: {failure}; playing without saving`)
-		Remotes.Notice:FireClient(player, "데이터를 불러오지 못해서 이번 플레이는 저장되지 않아요.")
+		notice = "데이터를 불러오지 못해서 이번 플레이는 저장되지 않아요."
+		Remotes.Notice:FireClient(player, notice)
 	end
 	sessions[player] = {
 		profile = profile,
 		saveable = saveable,
+		notice = notice,
 		round = nil,
 		arrived = {},
 		nextArrival = os.time() + 3,
