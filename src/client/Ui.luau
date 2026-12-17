@@ -74,6 +74,11 @@ end
 function Ui.create()
 	local gui = make("ScreenGui", { Name = "ChestUi", ResetOnSpawn = false }, Players.LocalPlayer:WaitForChild("PlayerGui"))
 
+	-- First-person locks the mouse to the screen centre. An invisible Modal button
+	-- gives the cursor back so the panels can be clicked (look around with the
+	-- right mouse button held).
+	make("TextButton", { Text = "", Modal = true, BackgroundTransparency = 1, Size = UDim2.fromOffset(0, 0) }, gui)
+
 	local top = make("Frame", { Size = UDim2.new(1, 0, 0, 44), BackgroundColor3 = BG }, gui)
 	local coins = label(top, "코인 0", UDim2.fromOffset(160, 44), UDim2.fromOffset(12, 0))
 	coins.TextXAlignment = Enum.TextXAlignment.Left
@@ -160,29 +165,41 @@ function Ui.create()
 		end
 	end
 
+	-- No instructions: just the lock with its keyhole, and the keys to try.
+	-- A glowing (rare) chest gets a gold lock, a plain one a steel lock.
 	function ui.showPuzzle(view: any, onChoose: (number) -> ())
 		clearCenter()
 		center.Visible = true
-		local title = if view.glow then "✨ 빛나는 상자" else "상자"
-		local hint = if view.puzzle.mode == "shadow"
-			then "그림자와 같은 모양의 열쇠를 고르세요 (돌려도 되지만 뒤집으면 안 돼요)"
-			else "구멍과 같은 모양의 열쇠를 고르세요 (돌려도 되지만 뒤집으면 안 돼요)"
-		label(center, title, UDim2.new(1, 0, 0, 36), UDim2.fromOffset(0, 8))
-		label(center, hint, UDim2.new(1, -40, 0, 44), UDim2.fromOffset(20, 44))
+		local metal = if view.glow then ACCENT else Color3.fromRGB(150, 160, 180)
 
-		local lock = make("Frame", {
-			BackgroundColor3 = PANEL,
-			Size = UDim2.fromOffset(120, 120),
-			Position = UDim2.new(0.5, -60, 0, 84),
+		-- Shackle (the U-shaped loop on top), then the body that holds the keyhole.
+		local shackle = make("Frame", {
+			BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0),
+			Size = UDim2.fromOffset(84, 60),
+			Position = UDim2.new(0.5, 0, 0, 16),
 		}, center)
-		make("UICorner", { CornerRadius = UDim.new(0, 10) }, lock)
+		make("UICorner", { CornerRadius = UDim.new(0, 30) }, shackle)
+		make("UIStroke", { Color = metal, Thickness = 9 }, shackle)
+		local body = make("Frame", {
+			BackgroundColor3 = Color3.fromRGB(26, 28, 38),
+			AnchorPoint = Vector2.new(0.5, 0),
+			Size = UDim2.fromOffset(190, 130),
+			Position = UDim2.new(0.5, 0, 0, 62),
+		}, center)
+		make("UICorner", { CornerRadius = UDim.new(0, 14) }, body)
+		make("UIStroke", { Color = metal, Thickness = 5 }, body)
+		-- Rare chests show only a shadow of the keyhole; plain ones show it lit.
 		local silhouette = view.puzzle.mode == "shadow"
-		drawShape(lock, view.puzzle.target, if silhouette then Color3.new(0, 0, 0) else ACCENT)
+		drawShape(body, view.puzzle.target, if silhouette then Color3.new(0, 0, 0) else ACCENT)
+		if silhouette then
+			body.BackgroundColor3 = Color3.fromRGB(70, 74, 92)
+		end
 
 		local row = make("Frame", {
 			BackgroundTransparency = 1,
 			Size = UDim2.new(1, -40, 0, 100),
-			Position = UDim2.fromOffset(20, 214),
+			Position = UDim2.fromOffset(20, 224),
 		}, center)
 		make("UIListLayout", {
 			FillDirection = Enum.FillDirection.Horizontal,
@@ -190,10 +207,10 @@ function Ui.create()
 			Padding = UDim.new(0, 12),
 		}, row)
 		for i, candidate in view.puzzle.candidates do
-			local b = button(row, "", UDim2.fromOffset(94, 94), function()
+			local key = button(row, "", UDim2.fromOffset(94, 94), function()
 				onChoose(i)
 			end)
-			drawShape(b, candidate.shape, TEXT)
+			drawShape(key, candidate.shape, TEXT)
 		end
 	end
 
